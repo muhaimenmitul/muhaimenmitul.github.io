@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Muhaimen Mitul — SOC Analyst Portfolio · CodeBook C4A</title>
+<style>
+:root{
+  --bg:#f4f6f3; --panel:#ffffff; --panel2:#eef2ec; --ink:#14201a; --muted:#4d5f55;
+  --line:#d7dfd5; --accent:#0b7a4b; --accent-ink:#ffffff; --amber:#b45309; --blue:#1d4ed8;
+  --term-bg:#0d1712; --term-ink:#b9f5d2; --term-dim:#6f9a80; --chip:#e6efe7;
+  --shadow:0 10px 30px rgba(20,40,28,.10);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0a100d; --panel:#121b15; --panel2:#17231a; --ink:#e7f0e9; --muted:#a7bbae;
+    --line:#26362b; --accent:#2fbf71; --accent-ink:#06130b; --amber:#f0a24a; --blue:#7aa7ff;
+    --term-bg:#060c08; --term-ink:#a9f0c4; --term-dim:#5f8a6e; --chip:#1a2a1f;
+    --shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto} *{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;
+  line-height:1.55;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.mono{font-family:ui-monospace,"SF Mono","Cascadia Code",Menlo,Consolas,monospace}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px 72px}
+
+/* view switcher */
+.switchbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.switchbar .inner{max-width:1120px;margin:0 auto;padding:12px 20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.switchbar .brand{font-weight:800;letter-spacing:.02em;margin-right:auto;font-size:.98rem}
+.switchbar .brand span{color:var(--accent)}
+.seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-weight:700;
+  padding:9px 16px;border-radius:999px;cursor:pointer;min-height:40px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.seg button:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:36px;align-items:center;padding:52px 0 40px}
+.status{display:inline-flex;align-items:center;gap:8px;background:var(--chip);border:1px solid var(--line);
+  border-radius:999px;padding:6px 14px;font-size:.85rem;font-weight:700}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--accent);animation:pulse 2.2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+h1{font-size:clamp(2.4rem,6vw,4rem);line-height:1.04;margin:18px 0 10px;letter-spacing:-.02em}
+h1 .thin{color:var(--accent)}
+.role{font-size:clamp(1.05rem,2.4vw,1.3rem);font-weight:700;margin:0 0 14px}
+.lede{color:var(--muted);max-width:56ch;margin:0 0 24px;font-size:1.02rem}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:12px;
+  font-weight:800;text-decoration:none;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.btn:hover{transform:translateY(-1px)}
+.terminal{background:var(--term-bg);border-radius:16px;padding:20px 22px;box-shadow:var(--shadow);
+  color:var(--term-ink);font-size:.9rem;overflow:hidden}
+.terminal .bar{display:flex;gap:7px;margin-bottom:16px}
+.terminal .bar i{width:11px;height:11px;border-radius:50%;background:#2c4a38;display:block}
+.terminal .bar i:first-child{background:#e0655a}.terminal .bar i:nth-child(2){background:#e8b84b}.terminal .bar i:nth-child(3){background:#3fbf72}
+.terminal p{margin:0 0 9px;white-space:pre-wrap;word-break:break-word}
+.terminal .dim{color:var(--term-dim)}
+.terminal .warn{color:#f0c36d}
+
+section{padding:34px 0 6px}
+h2{font-size:clamp(1.5rem,3.4vw,2.05rem);margin:0 0 8px;letter-spacing:-.01em}
+.sub{color:var(--muted);max-width:68ch;margin:0 0 22px}
+.grid{display:grid;gap:16px}
+.projects{grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 8px;font-size:1.12rem}
+.card p{color:var(--muted);margin:0 0 14px;font-size:.96rem}
+.tagrow{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.tag{background:var(--chip);border-radius:999px;padding:4px 11px;font-size:.78rem;font-weight:700}
+.tag.amber{background:transparent;border:1px solid var(--amber);color:var(--amber)}
+.card .links{display:flex;gap:16px;flex-wrap:wrap;font-weight:800;font-size:.92rem}
+.card .links a{padding:6px 0}
+
+.two{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.list{list-style:none;margin:0;padding:0}
+.list li{padding:13px 0;border-bottom:1px solid var(--line)}
+.list li:last-child{border-bottom:0}
+.list b{display:block}
+.list span{color:var(--muted);font-size:.93rem}
+.when{float:right;color:var(--muted);font-size:.82rem;font-weight:700;padding-top:3px}
+
+.skills{display:flex;flex-wrap:wrap;gap:9px}
+.skills span{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 15px;font-weight:700;font-size:.9rem}
+
+.contact{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.contact a{display:block;background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:18px;text-decoration:none;color:var(--ink);box-shadow:var(--shadow)}
+.contact b{display:block;font-size:1.02rem}
+.contact span{color:var(--muted);font-size:.9rem;word-break:break-all}
+
+/* C4A */
+.c4a-hero{padding:48px 0 8px}
+.c4a-hero h1 .thin{color:var(--amber)}
+.road{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;counter-reset:stage}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;position:relative}
+.stage::before{counter-increment:stage;content:"0" counter(stage);font-family:ui-monospace,Menlo,monospace;
+  color:var(--accent);font-weight:800;font-size:.85rem}
+.stage h3{margin:6px 0 6px;font-size:1rem}
+.stage p{color:var(--muted);font-size:.88rem;margin:0}
+.stage.me{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.stage .here{display:inline-block;margin-top:10px;background:var(--accent);color:var(--accent-ink);
+  border-radius:999px;padding:3px 10px;font-size:.74rem;font-weight:800}
+
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.filters button{border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;
+  font-weight:700;border-radius:999px;padding:9px 15px;cursor:pointer;min-height:40px}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.filters input{flex:1 1 200px;min-height:42px;border:1px solid var(--line);border-radius:999px;
+  padding:9px 16px;font:inherit;background:var(--panel);color:var(--ink)}
+.count{color:var(--muted);font-weight:700;font-size:.9rem;margin:0 0 14px}
+.courses{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.course{display:flex;flex-direction:column}
+.course .num{font-family:ui-monospace,Menlo,monospace;color:var(--accent);font-weight:800;font-size:.85rem}
+.course h3{margin-top:4px}
+.course .meta{color:var(--muted);font-size:.85rem;font-weight:700;margin:0 0 10px}
+.course p{flex:1}
+.course .go{font-weight:800;padding:8px 0}
+.free{color:var(--accent);font-weight:800}
+.note{color:var(--amber);font-weight:700}
+
+.boards{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.board h3{font-size:1rem}
+.board p{font-size:.9rem;margin-bottom:8px}
+.board .starter{font-size:.88rem;color:var(--ink);background:var(--panel2);border-radius:10px;padding:10px 12px;margin:0}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.rule{background:var(--panel2);border-radius:14px;padding:18px}
+.rule b{display:block;margin-bottom:5px}
+.rule span{color:var(--muted);font-size:.92rem}
+footer{border-top:1px solid var(--line);margin-top:56px;padding:26px 0 10px;color:var(--muted);font-size:.92rem}
+[hidden]{display:none!important}
+@media (max-width:820px){
+  .hero{grid-template-columns:1fr;padding-top:36px;gap:26px}
+  .switchbar .brand{width:100%;margin-bottom:2px}
+  .seg{width:100%}.seg button{flex:1}
+}
+</style>
+</head>
+<body>
+
+<div class="switchbar">
+  <div class="inner">
+    <div class="brand">Muhaimen Mitul <span>·</span> CodeBook C4A</div>
+    <div class="seg" role="group" aria-label="Choose site">
+      <button id="tab-portfolio" aria-pressed="true">Portfolio</button>
+      <button id="tab-c4a" aria-pressed="false">CodeBook C4A — Learn</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+<!-- ================= PORTFOLIO ================= -->
+<main id="view-portfolio">
+  <header class="hero">
+    <div>
+      <span class="status"><span class="dot"></span> Brooklyn, NY · Training for SOC Analyst Tier 1</span>
+      <h1>Muhaimen<br><span class="thin">Mitul</span></h1>
+      <p class="role">Aspiring SOC Analyst Tier 1 — phishing, OSINT &amp; AI security</p>
+      <p class="lede">Per Scholas Cybersecurity with AI Tools learner (Nov 30, 2026 – Mar 30, 2027), preparing for CompTIA Security+. I build small, honest security tools, document what they can and cannot do, and write about learning in public. Before tech: years of retail shift leadership — calm under pressure, trusted with people and money.</p>
+      <div class="cta">
+        <a class="btn primary" href="#projects">See my projects</a>
+        <a class="btn" href="https://github.com/muhaimenmitul" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn" href="https://www.linkedin.com/in/muhaimenmitul" target="_blank" rel="noopener">LinkedIn</a>
+        <a class="btn" href="https://medium.com/@muhaimenmitul" target="_blank" rel="noopener">Medium</a>
+      </div>
+    </div>
+    <div class="terminal mono" aria-label="Terminal summary of current status">
+      <div class="bar"><i></i><i></i><i></i></div>
+      <p><span class="dim">$</span> whoami</p>
+      <p>muhaimen_mitul — brooklyn, ny</p>
+      <p><span class="dim">$</span> status --now</p>
+      <p>per_scholas: cybersecurity_with_ai_tools</p>
+      <p>security_plus: <span class="warn">planned, in preparation</span></p>
+      <p>focus: phishing · osint · ai_security</p>
+      <p><span class="dim">$</span> goal</p>
+      <p>soc_analyst_tier_1 → blue_team → ai_security</p>
+    </div>
+  </header>
+
+  <section id="projects">
+    <h2>Projects</h2>
+    <p class="sub">Built with AI assistance, checked by hand, and described honestly — including the limits.</p>
+    <div class="grid projects">
+      <article class="card">
+        <h3>Scam Profile &amp; Link Checker</h3>
+        <div class="tagrow"><span class="tag">Phishing</span><span class="tag">OSINT</span><span class="tag">Risk scoring</span></div>
+        <p>Checks suspicious profiles, messages and links with transparent heuristics and a 0–100 risk score with reasons. Includes a redirect-link revealer, malware/ransomware risk checks and a local SHA-256 file checker. It generates a platform report — it does not scan private accounts or ban anyone.</p>
+        <div class="links">
+          <a href="https://github.com/muhaimenmitul/scam-profile-link-checker" target="_blank" rel="noopener">Code on GitHub →</a>
+          <a href="https://www.linkedin.com/feed/update/urn:li:activity:7537191475789348864/" target="_blank" rel="noopener">Launch post →</a>
+        </div>
+      </article>
+      <article class="card">
+        <h3>Prompt-Injection Checker</h3>
+        <div class="tagrow"><span class="tag">AI security</span><span class="tag">SOC triage</span><span class="tag amber">Built · public demo update pending</span></div>
+        <p>Local checks for instruction override, jailbreaks, system-prompt and secret extraction, data exfiltration, hidden instructions, tool abuse, shadow AI and PHI/PII leakage. Scores 0–100, highlights masked matches, and drafts a copy-ready redacted SOC triage note.</p>
+        <div class="links"><a href="https://github.com/muhaimenmitul" target="_blank" rel="noopener">More on GitHub →</a></div>
+      </article>
+      <article class="card">
+        <h3>Kali Linux Home Lab</h3>
+        <div class="tagrow"><span class="tag">Kali Linux</span><span class="tag">Networking</span><span class="tag">Hands-on practice</span></div>
+        <p>Home lab for Linux, networking and security fundamentals alongside Per Scholas coursework — learning how tools behave on systems I own and control, the legal way to practice.</p>
+      </article>
+      <article class="card">
+        <h3>Chatbookbd Community Admin</h3>
+        <div class="tagrow"><span class="tag">Moderation</span><span class="tag">Community</span><span class="tag">2013–2014</span></div>
+        <p>Admin and moderator of a Bangladeshi WAP/Wapka forum community, plus a Call of Duty 4 LAN clan server admin. Where I first learned that keeping a community safe is a security job too — the seed of CodeBook C4A.</p>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <h2>Training &amp; credentials</h2>
+    <p class="sub">What I have earned, what I am in, and what is next — labelled as such.</p>
+    <div class="grid two">
+      <div class="card">
+        <ul class="list">
+          <li><span class="when">Nov 2026 – Mar 2027</span><b>Per Scholas — Cybersecurity with AI Tools</b><span>Remote NYC cohort, Mon–Fri. In progress.</span></li>
+          <li><span class="when">Planned</span><b>CompTIA Security+</b><span>In preparation — not yet earned.</span></li>
+          <li><span class="when">Dec 2026</span><b>Google AI Professional Certificate</b><span>8-course Coursera certificate. <a href="https://www.coursera.org/verify/professional-cert/34W2I7X2N8MY" target="_blank" rel="noopener">Verify credential</a></span></li>
+          <li><span class="when">Dec 2023</span><b>Google Crash Course on Python</b><span>Coursera. Python fundamentals for automation and analysis.</span></li>
+        </ul>
+      </div>
+      <div class="card">
+        <ul class="list">
+          <li><b>ByteCapsule IT — Cybersecurity for Professionals</b><span>Batch 12.</span></li>
+          <li><b>Cisco NetAcad &amp; Per Scholas badges</b><span>Foundational cybersecurity badges.</span></li>
+          <li><b>Mathematics — Pass (Degree)</b><span>Govt. Titumir College, University of Dhaka (2018).</span></li>
+          <li><b>Higher Secondary Certificate</b><span>Oasis Intermediate College, Dhaka (2014). Evaluated as a US high school diploma.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Skills</h2>
+    <div class="skills">
+      <span>Kali Linux</span><span>Networking fundamentals</span><span>Phishing analysis</span>
+      <span>OSINT</span><span>AI security</span><span>Prompt injection</span><span>Python</span>
+      <span>Security fundamentals</span><span>Documentation</span><span>Toast POS</span>
+      <span>Shift leadership</span><span>English · Bangla · Hindi · Urdu</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Experience</h2>
+    <div class="grid two">
+      <div class="card">
+        <ul class="list">
+          <li><span class="when">Apr 2025 – Present</span><b>Le Pain Quotidien — Retail</b><span>Customer-facing retail in New York; helps managers with daily tasks; works with Toast POS and Workday scheduling.</span></li>
+          <li><span class="when">2021 – 2025</span><b>Dunkin' — Shift Leader / Crew</b><span>Ran shifts, trained crew, handled cash and rushes. The people skills behind the analyst skills.</span></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Where I'm headed</h3>
+        <p>SOC Analyst Tier 1 first — alerts, triage, escalation, clear notes. Then deeper blue-team work, with AI security as the long-term specialty: the attacks are changing, and defenders who understand AI will matter. CTF, pentesting and bug bounty stay on the side as practice, not the first job.</p>
+        <p style="margin:0"><a href="#" id="goto-c4a"><b>See the roadmap I'm following on CodeBook C4A →</b></a></p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Connect</h2>
+    <p class="sub">Open to SOC / security analyst opportunities and learning in public.</p>
+    <div class="contact">
+      <a href="https://www.linkedin.com/in/muhaimenmitul" target="_blank" rel="noopener"><b>LinkedIn</b><span>linkedin.com/in/muhaimenmitul</span></a>
+      <a href="https://github.com/muhaimenmitul" target="_blank" rel="noopener"><b>GitHub</b><span>github.com/muhaimenmitul</span></a>
+      <a href="https://medium.com/@muhaimenmitul" target="_blank" rel="noopener"><b>Medium</b><span>medium.com/@muhaimenmitul</span></a>
+    </div>
+  </section>
+</main>
+
+<!-- ================= CODEBOOK C4A ================= -->
+<main id="view-c4a" hidden>
+  <header class="c4a-hero">
+    <span class="status"><span class="dot"></span> A learning platform by Muhaimen Mitul</span>
+    <h1>CodeBook <span class="thin">C4A</span></h1>
+    <p class="role">Cybersecurity for All</p>
+    <p class="lede">A roadmap, the 20 best free courses, and a forum for beginners — built by a learner, for learners. No paywall to start, no gatekeeping, and one rule above all: practice only on systems you own or have permission to test.</p>
+  </header>
+
+  <section>
+    <h2>The roadmap</h2>
+    <p class="sub">Beginner to SOC Tier 1, then beyond. I marked where I am — follow along or jump to your stage.</p>
+    <div class="road">
+      <div class="stage"><h3>Foundations</h3><p>How computers, networks and the web work. Linux command line, basic Python.</p></div>
+      <div class="stage me"><h3>Security basics</h3><p>Threats, phishing, CIA triad, frameworks. Cisco, CS50 and Google courses below.</p><span class="here">I am here</span></div>
+      <div class="stage"><h3>SOC Tier 1 skills</h3><p>SIEM searching, log reading, alert triage, escalation notes. Splunk + blue-team labs.</p></div>
+      <div class="stage"><h3>Security+</h3><p>Professor Messer's free course, practice questions, then the exam.</p></div>
+      <div class="stage"><h3>Blue team depth</h3><p>Threat hunting, forensics basics, cloud security (AWS / Microsoft).</p></div>
+      <div class="stage"><h3>AI security &amp; beyond</h3><p>Prompt injection, LLM risks, plus CTF / bug bounty practice on the side.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Top 20 free courses</h2>
+    <p class="sub">Hand-picked, genuinely free to start. Where a certificate costs money, it says so — the learning itself is free. Links checked December 2026.</p>
+    <div class="filters" role="group" aria-label="Filter courses">
+      <button data-filter="all" aria-pressed="true">All 20</button>
+      <button data-filter="beginner" aria-pressed="false">Beginner</button>
+      <button data-filter="soc" aria-pressed="false">SOC / Blue team</button>
+      <button data-filter="hands" aria-pressed="false">Hands-on labs</button>
+      <button data-filter="web" aria-pressed="false">Web &amp; hacking</button>
+      <button data-filter="code" aria-pressed="false">Linux &amp; code</button>
+      <button data-filter="cloud" aria-pressed="false">Cloud</button>
+      <input id="course-search" type="search" placeholder="Search courses…" aria-label="Search courses">
+    </div>
+    <p class="count" id="course-count"></p>
+    <div class="grid courses" id="course-grid"></div>
+  </section>
+
+  <section>
+    <h2>Forum boards</h2>
+    <p class="sub">The community side of CodeBook C4A, growing out of my old Chatbookbd forum days. Boards are being set up — these are the rooms and the first discussion in each.</p>
+    <div class="grid boards" id="board-grid"></div>
+  </section>
+
+  <section>
+    <h2>Community rules</h2>
+    <div class="rules">
+      <div class="rule"><b>Learn legal</b><span>Only test systems you own or have written permission for. Labs and CTFs exist for a reason.</span></div>
+      <div class="rule"><b>No harm, no scams</b><span>No hacking real people, no stolen accounts, no scam links, no selling credentials. Ever.</span></div>
+      <div class="rule"><b>Beginners welcome</b><span>No question is too basic. Explain like a friend, link a free resource, be patient.</span></div>
+      <div class="rule"><b>Show your work</b><span>Share notes, write-ups and projects. Honest limits beat fake expertise.</span></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p><b>Muhaimen Mitul</b> · Brooklyn, NY · <a href="https://github.com/muhaimenmitul" target="_blank" rel="noopener">GitHub</a> · <a href="https://www.linkedin.com/in/muhaimenmitul" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://medium.com/@muhaimenmitul" target="_blank" rel="noopener">Medium</a></p>
+  <p>CodeBook C4A — Cybersecurity for All. Course links go to their official providers; free tiers can change, so check each page before enrolling.</p>
+</footer>
+</div>
+
+<script>
+var COURSES = [
+ {n:"Introduction to Cybersecurity",by:"Cisco Networking Academy",cat:["beginner"],meta:"Beginner · ~6 hours · 7 labs · badge",
+  d:"The friendliest first step: threats, privacy, and how organizations protect themselves. Free with a NetAcad account, digital badge on completion.",
+  u:"https://www.netacad.com/courses/introduction-to-cybersecurity?courseLang=en-US&instance_id=4b30f819-4173-480d-a9e8-4d07e02d7d59"},
+ {n:"CS50's Introduction to Cybersecurity",by:"Harvard University",cat:["beginner"],meta:"Beginner · 5 weeks · free certificate",
+  d:"Harvard's open course on passwords, account, network and web security — practical, for technical and non-technical learners alike.",
+  u:"https://cs50.harvard.edu/cybersecurity/"},
+ {n:"Foundations of Cybersecurity",by:"Google on Coursera",cat:["beginner","soc"],meta:"Beginner · audit free · certificate paid",
+  d:"Course 1 of the Google Cybersecurity Certificate: analyst job skills, frameworks, SIEM. Audit the videos free; pay only if you want the certificate.",
+  u:"https://www.coursera.org/learn/foundations-of-cybersecurity"},
+ {n:"Cybersecurity Fundamentals",by:"IBM SkillsBuild",cat:["beginner"],meta:"Beginner · ~6 hours · free credential",
+  d:"IBM's free SkillsBuild path: attacks, cryptography, security strategy and the cyber job market, with an IBM digital credential.",
+  u:"https://www.ibm.com/new/training/these-4-free-data-and-cybersecurity-focused-courses-from-ibm-take-just-10-hours-to-complete"},
+ {n:"Introduction to Cyber Security: Stay Safe Online",by:"The Open University (OpenLearn)",cat:["beginner"],meta:"Beginner · 8 weeks · free badge",
+  d:"A gentle, thorough start: malware, network security, cryptography, identity theft and risk — with a free digital badge.",
+  u:"https://www.open.edu/openlearn/digital-computing/introduction-cyber-security-stay-safe-online"},
+ {n:"Security, Compliance & Identity Concepts (SC-900)",by:"Microsoft Learn",cat:["beginner","cloud"],meta:"Beginner · free learning path",
+  d:"Zero Trust, identity, Entra, Defender and Sentinel vocabulary — the Microsoft side of SOC work. Exam is separate and paid.",
+  u:"https://learn.microsoft.com/en-us/training/paths/describe-concepts-of-security-compliance-identity"},
+ {n:"Free Self-Paced Cybersecurity Training",by:"Fortinet Training Institute",cat:["beginner","soc"],meta:"Beginner+ · free courses · labs paid",
+  d:"Fortinet's NSE self-paced courses are free: threat landscape, secure networking, cloud and security operations.",
+  u:"https://www.fortinet.com/training/cybersecurity-professionals"},
+ {n:"CompTIA Security+ SY0-701 Training Course",by:"Professor Messer",cat:["soc"],meta:"121 videos · ~15 hours · all free",
+  d:"The classic free Security+ course — every exam objective in short videos. Notes and practice exams are optional paid extras.",
+  u:"https://www.professormesser.com/security-plus/sy0-701/sy0-701-video/sy0-701-comptia-security-plus-course/"},
+ {n:"Free TryHackMe Training Guide",by:"TryHackMe",cat:["hands","soc","web"],meta:"Beginner+ · 650+ free rooms",
+  d:"Hundreds of free browser labs: networking, Linux, web, SOC topics and CTFs. Start with the free rooms before any subscription.",
+  u:"https://tryhackme.com/resources/blog/free-tryhackme-training-to-learn-cyber-security-in-2026"},
+ {n:"Hack The Box Academy — Free Modules",by:"Hack The Box",cat:["hands","web"],meta:"Tier 0 modules free · new accounts get cubes",
+  d:"Guided, interactive modules from Linux and networking to web pentesting. All Tier 0 modules are completely free.",
+  u:"https://academy.hackthebox.com/catalogue"},
+ {n:"Web Security Academy",by:"PortSwigger (Burp Suite)",cat:["hands","web"],meta:"100% free · interactive labs",
+  d:"The gold standard for web hacking: SQL injection, XSS, access control and more, each with live labs. Free account tracks progress.",
+  u:"https://portswigger.net/web-security"},
+ {n:"OWASP Top 10",by:"OWASP Foundation",cat:["web"],meta:"Free reference · read + learn",
+  d:"The ten most critical web application risks, explained. Essential reading before web labs, bug bounty or interviews.",
+  u:"https://top10.owasp.org/"},
+ {n:"Bandit Wargame",by:"OverTheWire",cat:["hands","code"],meta:"Beginner · Linux command line game",
+  d:"Learn Linux by playing: SSH in, solve level by level. The best free way to get comfortable in a terminal.",
+  u:"https://overthewire.org/wargames/bandit/bandit0.html"},
+ {n:"Linux Journey",by:"LabEx (open source)",cat:["code"],meta:"Beginner · free lessons, no sign-up",
+  d:"Short, friendly Linux lessons from first commands to permissions, processes and networking. Free and open source.",
+  u:"https://github.com/labex-labs/linuxjourney"},
+ {n:"picoCTF Practice",by:"Carnegie Mellon University",cat:["hands"],meta:"Beginner · free CTF challenges",
+  d:"Carnegie Mellon's free capture-the-flag platform: year-round practice challenges with hints, built for new learners.",
+  u:"https://www.cs.cmu.edu/outreach/programs/pico-ctf"},
+ {n:"Blue Team Labs",by:"CyberDefenders",cat:["hands","soc"],meta:"SOC / DFIR labs · free labs included",
+  d:"Realistic blue-team investigations — phishing, malware, logs and forensics in the browser. Start with the free labs.",
+  u:"https://cyberdefenders.org/blueteam-ctf-challenges/?tactics=impact&page=6"},
+ {n:"Free Training Courses",by:"Splunk",cat:["soc"],meta:"Free e-learning · SIEM skills",
+  d:"Splunk's own free courses: searching, fields, dashboards, plus SOC topics like the cybersecurity landscape and investigation.",
+  u:"https://www.splunk.com/en_us/training/free-courses/overview.html"},
+ {n:"AWS Security Training Guide",by:"Amazon Web Services",cat:["cloud"],meta:"Free Skill Builder courses",
+  d:"AWS's map of free security training: IAM, network protection, encryption, detection and response on AWS Skill Builder.",
+  u:"https://aws.amazon.com/blogs/training-and-certification/safe-and-sound-in-the-cloud-training/"},
+ {n:"CS50's Introduction to Programming with Python",by:"Harvard University",cat:["code"],meta:"Beginner · 10 weeks · free certificate",
+  d:"Python properly: functions, loops, files, testing and a final project. The scripting base every SOC analyst needs.",
+  u:"https://cs50.harvard.edu/python/"},
+ {n:"SANS Cybersecurity Training Community",by:"SANS Institute",cat:["soc","beginner"],meta:"Free workshops, posters & cheat sheets",
+  d:"Free SANS community resources: webcasts, posters, cheat sheets and course demos from the most respected name in training.",
+  u:"https://www.sans.org/mlp/cybersecurity-training-community"}
+];
+
+var BOARDS = [
+ ["Beginner Help","First steps, study plans, \"where do I start?\"","Starter: Which free course should a total beginner take first?"],
+ ["SOC Analyst","Alerts, triage, SIEM searches, shift life.","Starter: What does a Tier 1 analyst actually do all day?"],
+ ["Security+ Study","Objectives, mnemonics, practice questions.","Starter: Hardest SY0-701 domain for you — and how you beat it."],
+ ["Linux & Kali","Terminal skills, lab setup, tool basics.","Starter: Bandit level you got stuck on, and the command that freed you."],
+ ["Networking","TCP/IP, DNS, ports, Wireshark basics.","Starter: Explain DNS like I'm five — best answer gets pinned."],
+ ["Phishing & Scams","Spot scams, report them, protect family.","Starter: Share a scam message (personal info removed) — what gave it away?"],
+ ["CTF Practice","picoCTF, TryHackMe rooms, write-ups.","Starter: Your first flag — how did it feel, what did you learn?"],
+ ["Bug Bounty","PortSwigger labs, OWASP Top 10, reports.","Starter: Apprentice labs done — which topic next?"],
+ ["AI Security","Prompt injection, LLM risks, AI tools for defense.","Starter: Can an AI chatbot be trusted with secrets? Why not?"],
+ ["Jobs & Resume","Applications, interviews, portfolios.","Starter: Review my resume headline — honest feedback only."]
+];
+
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+var grid=document.getElementById("course-grid"), count=document.getElementById("course-count");
+var activeFilter="all", query="";
+function renderCourses(){
+  var shown=0, html="";
+  COURSES.forEach(function(c,i){
+    var okFilter = activeFilter==="all" || c.cat.indexOf(activeFilter)>-1;
+    var hay=(c.n+" "+c.by+" "+c.d).toLowerCase();
+    var okQuery = !query || hay.indexOf(query)>-1;
+    if(okFilter && okQuery){
+      shown++;
+      html+='<article class="card course"><span class="num">#'+(i+1)+' of 20</span>'
+        +'<h3>'+esc(c.n)+'</h3><p class="meta">'+esc(c.by)+' · <span class="free">Free to start</span><br>'+esc(c.meta)+'</p>'
+        +'<p>'+esc(c.d)+'</p>'
+        +'<a class="go" href="'+c.u+'" target="_blank" rel="noopener">Start free course →</a></article>';
+    }
+  });
+  grid.innerHTML = html || '<p class="sub">No courses match — try a different search.</p>';
+  count.textContent = "Showing "+shown+" of 20 courses";
+}
+document.querySelectorAll(".filters button").forEach(function(b){
+  b.addEventListener("click",function(){
+    document.querySelectorAll(".filters button").forEach(function(x){x.setAttribute("aria-pressed","false");});
+    b.setAttribute("aria-pressed","true");
+    activeFilter=b.getAttribute("data-filter");
+    renderCourses();
+  });
+});
+document.getElementById("course-search").addEventListener("input",function(e){
+  query=e.target.value.trim().toLowerCase(); renderCourses();
+});
+renderCourses();
+
+document.getElementById("board-grid").innerHTML = BOARDS.map(function(b){
+  return '<article class="card board"><h3>'+esc(b[0])+'</h3><p>'+esc(b[1])+'</p><p class="starter">'+esc(b[2])+'</p></article>';
+}).join("");
+
+var tp=document.getElementById("tab-portfolio"), tc=document.getElementById("tab-c4a");
+function show(which){
+  var c4a = which==="c4a";
+  document.getElementById("view-portfolio").hidden=c4a;
+  document.getElementById("view-c4a").hidden=!c4a;
+  tp.setAttribute("aria-pressed", String(!c4a));
+  tc.setAttribute("aria-pressed", String(c4a));
+  window.scrollTo({top:0});
+}
+tp.addEventListener("click",function(){show("portfolio");});
+tc.addEventListener("click",function(){show("c4a");});
+document.getElementById("goto-c4a").addEventListener("click",function(e){e.preventDefault();show("c4a");});
+</script>
+</body>
+</html>
